@@ -1,0 +1,8 @@
+manim>=0.18
+numpy
+scipy
+soundfile
+pyyaml
+num2words
+pillow
+faster-whisper>=1.0   # only for `istudio voice`

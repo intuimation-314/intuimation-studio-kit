@@ -1,0 +1,3 @@
+But make the step too big, say one point one, and every jump overshoots a little more. Three, minus three point six, four point three two. That's divergence.
+
+So that one small number decides everything. Next time, we'll see exactly where the safe range comes from.

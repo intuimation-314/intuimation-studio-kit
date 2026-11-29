@@ -1,0 +1,5 @@
+Take the simplest valley: x squared. We stand at x equals three. The slope there is six, so downhill is to the left.
+
+The rule: new x equals old x, minus a small number times the slope. With a step of zero point one, three becomes two point four, then one point nine two, then one point five three six.
+
+The steps shrink on their own, because the ground gets flatter near the bottom.

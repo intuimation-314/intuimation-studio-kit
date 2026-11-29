@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "intuimation-studio"
+version = "0.1.0"
+description = "End-to-end kit for Manim math/ML explainer videos: voice-timed scenes, mascots, sound, music, reels, thumbnails, and a Claude skill."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT (code); mascot designs CC BY-NC 4.0, see LICENSE-MASCOTS.md" }
+dependencies = [
+  "manim>=0.18",
+  "numpy",
+  "scipy",
+  "soundfile",
+  "pyyaml",
+  "num2words",
+  "pillow",
+]
+
+[project.optional-dependencies]
+voice = ["faster-whisper>=1.0"]
+
+[project.scripts]
+istudio = "intuimation_studio.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["intuimation_studio*"]

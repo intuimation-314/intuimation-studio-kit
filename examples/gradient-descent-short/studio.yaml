@@ -1,0 +1,34 @@
+# Worked example: a 45-second gradient descent short. Render it with:
+#   istudio beats && istudio render -q low && istudio check -q low && istudio mix -q low
+project: gradient-descent-short
+theme: intuimation          # intuimation | paper | chalkboard | path/to/my_theme.yaml
+brand: intuimation          # the Intuimation channel preset (name, handle, wordmark, logo)
+wpm: 155
+fps: 60
+
+parts:
+  - {id: 1, title: Hook,      scene: scenes/p01_hook.py,  cls: Hook,  script: script/p01_hook.txt}
+  - {id: 2, title: The slope, scene: scenes/p02_slope.py, cls: Slope, script: script/p02_slope.txt}
+  - {id: 3, title: Step size, scene: scenes/p03_step.py,  cls: Step,  script: script/p03_step.txt}
+
+voice:
+  files: []                 # add your recordings here, e.g. [voice/take1.mp3], then run: istudio voice
+  denoise: true
+
+audio:
+  music: {enabled: true, mood: calm, volume: 0.09, seed: 314}
+  sfx: {enabled: true, density: light, volume: 0.35}
+
+thumbnail:
+  template: title_graph
+  lines:
+    - {text: "THE ONE IDEA", color: ink}
+    - {text: "BEHIND ALL", color: ink}
+    - {text: "OF AI", color: primary, size: 140}
+  equation: 'x_{\text{new}} = x - \eta\, f''(x)'
+  plot: {kind: function, expr: "x**2", x: [-2.5, 2.5], y: [-0.5, 4.5], grid: 0.5, axes: [x, "f(x)"],
+         marks: [[0, 0]], note: "the bottom is where learning stops"}
+  mascot: {bot: nablabot, expression: determined, mark: "!"}
+
+reels:
+  - {name: the_rule, part: 2, start: 0, end: 30, title1: "THE ONE-LINE RULE", title2: "BEHIND EVERY AI MODEL"}

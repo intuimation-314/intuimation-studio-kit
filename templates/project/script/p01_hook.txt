@@ -1,0 +1,5 @@
+# Narration for part 1, exactly as you will read it. Lines starting with # or [ are ignored.
+# Run `istudio beats` to see when each sentence starts (use those times in self.until).
+If you've ever wondered why this works, you're in the right place.
+
+Today we'll build it from first principles, one small step at a time.

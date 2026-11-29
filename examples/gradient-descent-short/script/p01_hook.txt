@@ -1,0 +1,3 @@
+If you're into machine learning, you've probably heard of gradient descent. It's my favourite algorithm, and it's how almost every AI model you've used learned anything at all.
+
+The idea fits in one line. Measure how wrong you are, find which way is downhill, and take a small step.

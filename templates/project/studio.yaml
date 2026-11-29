@@ -1,0 +1,48 @@
+# ---------------------------------------------------------------------------------------------
+# Project settings. Every option is optional. Docs: docs/customize.md
+# ---------------------------------------------------------------------------------------------
+project: my-video
+theme: intuimation                    # intuimation | paper | chalkboard | path/to/my_theme.yaml
+wpm: 155                          # your reading pace; plans beat times before you record
+fps: 60
+
+# One entry per part of the video: the scene file, its class, and its narration text.
+parts:
+  - {id: 1, title: Hook, scene: scenes/p01_hook.py, cls: Hook, script: script/p01_hook.txt}
+
+voice:
+  files: []                       # your recordings in order, e.g. [voice/take1.mp3, voice/take2.mp3]
+  denoise: true                   # high-pass + FFT denoise + loudness normalisation
+  model: small.en                 # faster-whisper model (tiny.en is faster, medium.en more accurate)
+
+mascots:
+  mubot: true
+  nablabot: true
+  custom: {glyph: null, color: primary}   # your own mascot from any LaTeX symbol
+
+audio:
+  voice_volume: 1.0
+  music: {enabled: true, mood: calm, volume: 0.09, seed: 314}     # calm | curious | focus | uplift
+  sfx:   {enabled: true, density: light, volume: 0.35}   # off | light | normal
+
+brand:
+  channel: 'Your Channel'
+  handle: '@yourchannel'
+  tagline: 'ideas explained from first principles'       # LaTeX allowed, e.g. 'where \textit{this} meets \textit{that}'
+  wordmark: null                  # null = the name written out; or tokens: [text, '\int', '@mubot', ...]
+  logo: ['@mubot']                    # tokens drawn above the name in the profile picture
+
+thumbnail:
+  template: title_graph           # title_graph (title left, graph right) | big_title
+  lines:                          # colours: ink | primary | accent | warn | good | dim | #hex
+    - {text: "YOUR BIG", color: ink}
+    - {text: "QUESTION", color: accent}
+    - {text: "HERE?", color: primary, size: 140}
+  equation: null                  # optional LaTeX under the title
+  plot: {kind: function, expr: "sin(3*x)*exp(-x**2/4)", x: [-3, 3], y: [-1.5, 1.5], grid: 0.5, axes: [x, y]}
+  # kind: function (expr in x) | parametric (expr in t returning (x, y), t: [t0, t1]) | points (file: my.npy)
+  mascot: {bot: mubot, expression: skeptical, mark: "!"}
+  # expressions: happy | amazed | skeptical | pondering | determined | worried | neutral
+
+reels: []                         # - {name: the_hook, part: 1, start: 0, end: 30, title1: "WHY DOES", title2: "THIS WORK?"}
+fix: {}                           # caption fixes for misheard words, e.g. {anthropik: Anthropic}
