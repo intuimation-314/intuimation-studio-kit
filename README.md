@@ -38,7 +38,7 @@ use it with your own topic, voice and look.
 ## Quick start
 
 ```bash
-git clone https://github.com/intuimation-314/intuimation-studio && cd intuimation-studio
+git clone https://github.com/intuimation-314/intuimation-studio-kit && cd intuimation-studio-kit
 pip install -e ".[voice]"          # needs ffmpeg and LaTeX (for Manim); Inter Display font optional
 
 istudio new my-video               # asks: channel name, handle, look, mascot, music, sound effects
@@ -49,6 +49,13 @@ istudio check -q low               # contact sheets: look before you continue
 istudio mix -q low                 # sound effects + music -> out/my-video_low.mp4
 istudio thumbnail && istudio brand # thumbnail, banner, logo, mascot sheet
 ```
+
+Render only some parts with `--parts 1 3` (or `01 03`).
+
+**On Windows:** install [MiKTeX](https://miktex.org/) (it fetches LaTeX packages on first use) and ffmpeg
+(e.g. `choco install ffmpeg`). MiKTeX may print "no MiKTeX administrator has checked for updates" on every
+render; it is harmless. Titles use Inter Display if it is installed; otherwise set `title_font` in your
+theme to a heavy font you have (for example `Segoe UI`).
 
 With your voice: record the narration, list the files under `voice: files:` in `studio.yaml`, then
 `istudio voice && istudio render -q high && istudio mix -q high` (use `-q 4k` for the final).

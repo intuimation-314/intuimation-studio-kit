@@ -31,6 +31,10 @@ wordmark/logo tokens and `bot: custom` in the thumbnail. In scenes, `main_mascot
 directly: `GlyphBot(r"\lambda", height=2, color=ACCENT, eyes_y=0.14, eye_gap=0.42, mouth_y=0.5)`.
 It blinks, looks, reacts and poses exactly like MuBot.
 
+Symbols with a bar between two openings (θ, Θ) can use that bar as the mouth: set
+`mascots: {custom: {glyph: '\theta', bar_mouth: true}}`. The bar stays straight when neutral, bends into a
+smile, tilts for "hmm" and opens into a small ring for "o".
+
 For full control, subclass `MuBot` like `NablaBot` does (`intuimation_studio/bots.py`): set `self.body` to any glyph
 (`MathTex(r"\pi")`, `MathTex(r"\lambda")`, `MathTex(r"\Sigma")`), call `_build_face(...)` with eye and
 mouth positions as fractions of the glyph's box, then `_start_blink(...)`. You get blinking, looking,

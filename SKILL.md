@@ -13,7 +13,7 @@ scenes, voice timing, sound, a thumbnail, reels, channel art. The kit lives in t
 ## Setup (once per machine)
 
 ```bash
-pip install -e <this repo>[voice]        # or: pip install "intuimation-studio[voice] @ git+https://github.com/<owner>/intuimation-studio"
+pip install -e <this repo>[voice]        # or: pip install "intuimation-studio[voice] @ git+https://github.com/intuimation-314/intuimation-studio-kit"
 # needs: ffmpeg, a LaTeX install with dvisvgm (for Manim), and the Inter Display font for titles (optional)
 istudio new my-video                      # asks channel name, handle, look, mascot, music, sfx -> studio.yaml
 istudio new demo --example                # the worked example (uses the Intuimation brand preset)

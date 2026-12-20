@@ -94,7 +94,7 @@ def cmd_render(a):
     outdir = root / "build" / a.quality
     (outdir / "cues").mkdir(parents=True, exist_ok=True)
     (outdir / "logs").mkdir(exist_ok=True)
-    parts = [p for p in cfg["parts"] if not a.parts or pid(p) in a.parts]
+    parts = [p for p in cfg["parts"] if not a.parts or pid(p) in [x.zfill(2) for x in a.parts]]
     for p in parts:
         n = pid(p)
         env = dict(os.environ)

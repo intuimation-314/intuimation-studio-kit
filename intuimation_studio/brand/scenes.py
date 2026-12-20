@@ -162,16 +162,27 @@ class Logo(Scene):
 
 
 class Mascots(Scene):
-    """Reference sheet: both mascots and every pose."""
+    """Reference sheet: the project's mascots (studio.yaml `mascots:`) and every pose of the main one."""
     def construct(self):
-        mu, nb = MuBot(height=2.2, auto_blink=False), NablaBot(height=1.85, auto_blink=False)
-        VGroup(mu, nb).arrange(RIGHT, buff=2.2, aligned_edge=DOWN).move_to(UP * 1.5)
-        pose(mu, "happy", look=RIGHT * 0.6); pose(nb, "determined", look=LEFT)
-        self.add(mu, nb, Tex("MuBot", font_size=34, color=PRIMARY).next_to(mu, DOWN, buff=0.2),
-                 Tex("NablaBot", font_size=34, color=ACCENT).next_to(nb, DOWN, buff=0.2))
+        m = CFG["mascots"]
+        cast = []                                   # (name, label, height, pose, look, label colour)
+        if (m.get("custom") or {}).get("glyph"):
+            cast.append(("custom", "$" + m["custom"]["glyph"] + "$", 2.2, "happy", RIGHT * 0.6, PRIMARY))
+        if m.get("mubot"):
+            cast.append(("mubot", "MuBot", 2.2, "happy", RIGHT * 0.6, PRIMARY))
+        if m.get("nablabot"):
+            cast.append(("nablabot", "NablaBot", 1.85, "determined", LEFT, ACCENT))
+        if not cast:
+            return
+        bots = [mascot(n, height=h, auto_blink=False) for n, _, h, _, _, _ in cast]
+        VGroup(*bots).arrange(RIGHT, buff=2.2, aligned_edge=DOWN).move_to(UP * 1.5)
+        for b, (_, label, _, p, look, col) in zip(bots, cast):
+            pose(b, p, look=look)
+            self.add(b, Tex(label, font_size=34, color=col).next_to(b, DOWN, buff=0.2))
+        main = cast[0][0]
         row = VGroup()
         for name in POSES:
-            b = MuBot(height=0.95, auto_blink=False)
+            b = mascot(main, height=0.95, auto_blink=False)
             pose(b, name)
             row.add(VGroup(b, Tex(name, font_size=22, color=DIM).next_to(b, DOWN, buff=0.12)))
         row.arrange(RIGHT, buff=0.45).move_to(DOWN * 2.6)

@@ -324,7 +324,7 @@ class GlyphBot(MuBot):
     REST_BROWS = "soft"
 
     def __init__(self, glyph=r"\pi", height=2.0, color=None, brows="soft", seed=9, auto_blink=True,
-                 eyes_y=0.14, eye_gap=0.42, mouth_y=0.5, bold=True, **kwargs):
+                 eyes_y=0.14, eye_gap=0.42, mouth_y=0.5, bold=True, bar_mouth=False, **kwargs):
         VGroup.__init__(self, **kwargs)
         tex = r"\boldsymbol{" + glyph + "}" if bold else glyph
         self.body = MathTex(tex, color=T.color(color or "primary"))
@@ -336,9 +336,127 @@ class GlyphBot(MuBot):
                          pupil=0.09 * m / w, mouth_at=(0.5, mouth_y), brows=brows)
         self._start_blink(seed, auto_blink)
 
+        self._bar = None
+        if bar_mouth:
+            self._make_bar_mouth()
+            if self._bar is not None:
+                self.remove(self.mouth)
+                self.mouth = self._mouth_shape("flat")
+                self.add(self.mouth)
+
     def _grin(self):
         m = min(self.body.width, self.body.height)
         return Arc(radius=0.2 * m, start_angle=PI + 0.8, angle=PI - 1.6, color=T.face, stroke_width=self._sw)
+
+    # ---------- bar mouth: the glyph's own crossbar is the mouth (theta, Theta, ...) ----------
+    def _make_bar_mouth(self):
+        """Glyphs drawn as an outline with two holes stacked one above the other (the bar between them):
+        merge the two holes into one opening and keep the bar as a separate shape that can bend."""
+        glyph = self.body[0][0] if len(self.body) and len(self.body[0]) else None
+        if glyph is None:
+            return
+        subs = [np.array(s) for s in glyph.get_subpaths()]
+        if len(subs) != 3:
+            return
+
+        def sample(sp, n=120):
+            v = VMobject().set_points(sp)
+            return np.array([v.point_from_proportion(a) for a in np.linspace(0, 1, n, endpoint=False)])
+
+        outer, top, bot = subs[0], *sorted(subs[1:], key=lambda s: -s[:, 1].mean())
+        if top[:, 1].min() < bot[:, 1].max():
+            return                                            # holes not stacked: no bar
+        pts = np.vstack([sample(top), sample(bot)])[:, :2]
+        hull = _convex_hull(pts)
+        y_lo, y_hi = bot[:, 1].max(), top[:, 1].min()
+        cy, th = (y_lo + y_hi) / 2, y_hi - y_lo
+        xl, xr = _hull_span(hull, cy)
+        # body = outer outline + one merged opening (opposite winding, so it is a hole)
+        hole = np.array([[x, y, 0.0] for x, y in hull])
+        if _signed_area(outer[::4, :2]) * _signed_area(hull) > 0:
+            hole = hole[::-1]
+        body = VMobject(fill_color=glyph.get_fill_color(), fill_opacity=1, stroke_width=0)
+        body.set_points(outer)
+        h = VMobject().set_points_as_corners([*hole, hole[0]])
+        body.append_points(h.points)
+        self.remove(self.body)
+        self.body = body
+        self.add_to_back(self.body)
+        ul, w, hh = body.get_corner(UL), body.width, body.height
+        # bar geometry as fractions of the body box, so it follows moves and scales
+        self._bar = dict(l=(xl - ul[0]) / w, r=(xr - ul[0]) / w, y=(ul[1] - cy) / hh, th=th / hh,
+                         color=glyph.get_fill_color())
+
+    def _bar_points(self, kind):
+        b, ul, w, h = self._bar, self.body.get_corner(UL), self.body.width, self.body.height
+        xl, xr = ul[0] + b["l"] * w, ul[0] + b["r"] * w
+        cy, th = ul[1] - b["y"] * h, b["th"] * h
+        ov = 0.06 * (xr - xl)                                 # tuck the ends into the walls
+        xs = np.linspace(xl - ov, xr + ov, 40)
+        u = (xs - xl) / (xr - xl)                             # 0..1 across the opening
+        if kind == "flat":
+            mid = np.full_like(xs, cy)
+        elif kind == "grin":                                  # bar bends into a gentle smile
+            mid = cy - 1.25 * th * np.sin(np.pi * np.clip(u, 0, 1))
+        elif kind == "hmm":                                   # bar tilts
+            mid = cy + 1.1 * th * (u - 0.5)
+        elif kind == "o":                                     # bar opens into a small ring
+            c = np.array([(xl + xr) / 2, cy - 0.3 * th, 0])
+            a = np.linspace(0, TAU, 60, endpoint=False)
+            rx, ry = 0.24 * (xr - xl), 1.7 * th
+            outer = [c + [rx * np.cos(t), ry * np.sin(t), 0] for t in a]
+            inner = [c + [(rx - 0.75 * th) * np.cos(t), (ry - 0.8 * th) * np.sin(t), 0] for t in a[::-1]]
+            return outer, inner
+        else:
+            raise ValueError(f"mouth must be one of {MOUTHS}")
+        # constant thickness: offset the centre line along its normal
+        c = np.stack([xs, mid], axis=1)
+        d = np.gradient(c, axis=0)
+        nrm = np.stack([-d[:, 1], d[:, 0]], axis=1)
+        nrm /= np.linalg.norm(nrm, axis=1, keepdims=True)
+        top = [np.array([*(q + th / 2 * n), 0]) for q, n in zip(c, nrm)]
+        bot = [np.array([*(q - th / 2 * n), 0]) for q, n in zip(c[::-1], nrm[::-1])]
+        return top + bot, None
+
+    def _mouth_shape(self, kind):
+        if getattr(self, "_bar", None) is None:
+            return super()._mouth_shape(kind)
+        outline, hole = self._bar_points(kind)
+        m = VMobject(fill_color=self._bar["color"], fill_opacity=1, stroke_width=0)
+        m.set_points_as_corners([*outline, outline[0]])
+        if hole is not None:
+            m.append_points(VMobject().set_points_as_corners([*hole, hole[0]]).points)
+        return m
+
+
+def _convex_hull(pts):
+    p = sorted(map(tuple, pts))
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo, hi = [], []
+    for q in p:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], q) <= 0:
+            lo.pop()
+        lo.append(q)
+    for q in reversed(p):
+        while len(hi) >= 2 and cross(hi[-2], hi[-1], q) <= 0:
+            hi.pop()
+        hi.append(q)
+    return np.array(lo[:-1] + hi[:-1])
+
+
+def _signed_area(p):
+    x, y = p[:, 0], p[:, 1]
+    return 0.5 * np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y)
+
+
+def _hull_span(hull, y):
+    xs = []
+    for a, b in zip(hull, np.roll(hull, -1, axis=0)):
+        if (a[1] - y) * (b[1] - y) <= 0 and a[1] != b[1]:
+            xs.append(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]))
+    return min(xs), max(xs)
 
 
 POSES = {

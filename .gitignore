@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+uv.lock
+.pytest_cache/
+
+# istudio / Manim output (generated, can be large)
+build/
+out/
+media/
+warps/
+*.mp4
+*.wav
+*.mp3
+
+# Your video projects live wherever you like; if you keep them inside this repo,
+# list them here or in .git/info/exclude so they are not published with the kit.
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
