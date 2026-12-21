@@ -6,6 +6,8 @@ Rendered by the CLI:  istudio thumbnail [--4k]   istudio brand
   Banner     2560x1440 YouTube banner; the name and tagline stay inside the 1546x423 safe area
   Logo       800x800 profile picture (YouTube crops it to a circle)
 """
+import os
+
 import numpy as np
 from manim import *
 
@@ -14,6 +16,9 @@ from intuimation_studio.bots import pose, mascot
 
 B = CFG["brand"]
 TH = CFG["thumbnail"]
+if os.environ.get("ISTUDIO_THUMB") and CFG.get("thumbnails"):      # an A/B variant: thumbnail + its overrides
+    from intuimation_studio.config import _merge
+    TH = _merge(TH, CFG["thumbnails"][int(os.environ["ISTUDIO_THUMB"])])
 
 
 def _token(tok, size):
@@ -60,11 +65,15 @@ def _eval(expr, **vars_):
     return eval(expr, {"__builtins__": {}}, {**SAFE_NAMES, **vars_})
 
 
-def plot_panel(spec, unit=1.17):
+def plot_panel(spec, unit=None):
     """The right-hand graph: equal-scale axes on a square grid, with a function, a parametric curve,
-    or points from a .npy file (complex numbers or Nx2) in assets/."""
+    or points from a .npy file (complex numbers or Nx2) in assets/. The unit is chosen from the ranges,
+    so a plot over [0, 1] is as big as one over [-3, 3] and the labels keep their size."""
     xr = spec.get("x", [-2, 2]); yr = spec.get("y", [-2, 2])
-    ax, grid, labs = grid_axes((xr[0], xr[1], 1), (yr[0], yr[1], 1), unit=unit, grid=spec.get("grid", 0.5),
+    if unit is None:
+        unit = max(1.17, 5.6 / max(xr[1] - xr[0], yr[1] - yr[0]))     # 1.17 = the old fixed size
+    step = spec.get("step", 1 if max(xr[1] - xr[0], yr[1] - yr[0]) > 1.5 else 0.5)
+    ax, grid, labs = grid_axes((xr[0], xr[1], step), (yr[0], yr[1], step), unit=unit, grid=spec.get("grid", 0.5),
                                labels=tuple(spec.get("axes", ["x", "y"])))
     kind = spec.get("kind", "function")
     if kind == "function":
@@ -112,7 +121,7 @@ class Thumbnail(Scene):
             self.add(eq)
             below = eq
         panel = plot_panel(TH.get("plot", {}))
-        panel.scale_to_fit_height(min(panel.height, 6.9)).move_to([3.85, -0.2, 0])
+        panel.scale_to_fit_height(min(panel.height, 6.9)).move_to([3.85, -0.2, 0])   # shrink only: unit sets the size
         if panel.width > 6.6:
             panel.scale_to_fit_width(6.6).move_to([3.85, -0.2, 0])
         self.add(panel)

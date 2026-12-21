@@ -39,7 +39,7 @@ def grid_axes(x_range=(-2, 2, 1), y_range=(-2, 2, 1), unit=1.0, grid=0.5, labels
         labs.add(MathTex(labels[1], font_size=34, color=T.dim).next_to(ax.y_axis.get_end(), RIGHT, buff=0.12))
     if numbers:
         for v in range(int(np.ceil(xr[0])), int(np.floor(xr[1])) + 1):
-            if v != 0:
+            if v != 0 and not (labels and abs(v - xr[1]) < 1e-9):    # the axis label sits at the end
                 labs.add(MathTex(str(v), font_size=24, color=T.dim).next_to(ax.c2p(v, 0), DOWN, buff=0.12))
     return ax, g, labs
 

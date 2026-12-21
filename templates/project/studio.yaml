@@ -44,5 +44,16 @@ thumbnail:
   mascot: {bot: mubot, expression: skeptical, mark: "!"}
   # expressions: happy | amazed | skeptical | pondering | determined | worried | neutral
 
+thumbnails: []                    # A/B variants, each overriding `thumbnail` -> thumbnail_a.png, thumbnail_b.png
+                                  # - {name: a}
+                                  # - {name: b, template: big_title, lines: [{text: "OTHER HOOK", color: accent}]}
+
 reels: []                         # - {name: the_hook, part: 1, start: 0, end: 30, title1: "WHY DOES", title2: "THIS WORK?"}
+                                  # works before you record: captions then follow the script at the planned pace
+publish:                          # `istudio publish` -> out/publish/ (chapters.txt, description.md, titles.md)
+  summary: null                   # two sentences: what the viewer will understand by the end
+  titles: []                      # - {title: "Under 60 characters, plain English", thumbnail: a}
+  sources: []                     # - {text: "Who/what/when", url: "https://..."}  (every factual claim)
+  hashtags: []                    # 3-5, without the #
+  credits: null                   # null = default lines (Manim, Intuimation Studio, original music, mascot credit)
 fix: {}                           # caption fixes for misheard words, e.g. {anthropik: Anthropic}

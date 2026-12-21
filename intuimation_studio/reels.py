@@ -7,6 +7,7 @@ studio.yaml:
   reels:
     - {name: why_slope, part: 3, start: 12.0, end: 48.5, title1: "WHY GOING DOWNHILL", title2: "ALWAYS WORKS"}
 start/end are seconds into that part's voice (see `istudio beats` or build/voice/words_partNN.json).
+Before you record, captions come from the script at the planned pace (the same times the scenes use).
 fix: {misheard: correct} in studio.yaml corrects transcription slips in captions.
 """
 import json
@@ -27,11 +28,29 @@ def _t(t):
     return f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
 
 
-def _words(root, part, t0, t1, fix):
+def _planned_words(root, cfg, part):
+    """[[start, end, word]] from the script at the planned pace: each sentence starts at its beat and its
+    words share the time until the next beat (what the scenes are timed to before a voice exists)."""
+    from .voice.align import beats
+    p = next(q for q in cfg["parts"] if int(q["id"]) == part)
+    bs, end = beats((root / p["script"]).read_text(encoding="utf-8"), cfg["wpm"])
+    out = []
+    for k, (t, sent) in enumerate(bs):
+        t_next = bs[k + 1][0] if k + 1 < len(bs) else end
+        ws = sent.split()
+        step = (t_next - t) / max(1, len(ws))
+        out += [[round(t + i * step, 3), round(t + (i + 1) * step, 3), w] for i, w in enumerate(ws)]
+    return out
+
+
+def _words(root, part, t0, t1, fix, cfg=None):
     f = root / "build" / "voice" / f"words_part{part:02d}.json"
-    if not f.exists():
+    if f.exists():
+        raw = json.load(open(f))
+    elif cfg is not None:
+        raw = _planned_words(root, cfg, part)
+    else:
         return []
-    raw = json.load(open(f))
     out = []
     for s, e, w in raw:
         w = w.strip()
@@ -104,6 +123,11 @@ def _fontfile(family, style=""):
         return ""
 
 
+def _ffpath(p):
+    """A file path as an ffmpeg filter option value (Windows drive colons and backslashes escaped)."""
+    return "'" + str(p).replace("\\", "/").replace(":", "\\:") + "'"
+
+
 def _esc(t):
     return t.replace("\\", "\\\\").replace(":", "\\:").replace("'", "’").replace("%", "\\%").replace(",", "\\,")
 
@@ -119,7 +143,7 @@ def make_reels(root: Path, cfg: dict, quality="high"):
     ft, fb = _fontfile(T.title_font, "Black"), _fontfile(T.body_font, "SemiBold")
     for i, r in enumerate(cfg["reels"], start=1):
         part = int(r["part"])
-        words = _words(root, part, r["start"], r["end"], fix)
+        words = _words(root, part, r["start"], r["end"], fix, cfg)
         s0 = (words[0][0] - 0.35) if words else r["start"]
         s1 = (words[-1][1] + 0.8) if words else r["end"]
         g0 = offs[f"{part:02d}"] + s0
@@ -128,10 +152,10 @@ def make_reels(root: Path, cfg: dict, quality="high"):
         _ass(words, s0, ass, T)
         t1, t2 = r.get("title1", ""), r.get("title2", "")
         vf = (f"[0:v]scale=1080:-2,pad=1080:1920:0:620:color={T.bg},"
-              f"drawtext=fontfile='{ft}':text='{_esc(t1)}':fontsize={_fit(t1, T.title_font)}:fontcolor={T.ink}:x=(w-text_w)/2:y=250,"
-              f"drawtext=fontfile='{ft}':text='{_esc(t2)}':fontsize={_fit(t2, T.title_font)}:fontcolor={T.accent}:x=(w-text_w)/2:y=345,"
-              f"drawtext=fontfile='{fb}':text='{_esc(handle)}':fontsize=44:fontcolor={T.primary}:x=(w-text_w)/2:y=1730,"
-              f"ass={ass},fade=t=in:st=0:d=0.3,fade=t=out:st={dur - 0.4:.2f}:d=0.4[v]")
+              f"drawtext=fontfile={_ffpath(ft)}:text='{_esc(t1)}':fontsize={_fit(t1, T.title_font)}:fontcolor={T.ink}:x=(w-text_w)/2:y=250,"
+              f"drawtext=fontfile={_ffpath(ft)}:text='{_esc(t2)}':fontsize={_fit(t2, T.title_font)}:fontcolor={T.accent}:x=(w-text_w)/2:y=345,"
+              f"drawtext=fontfile={_ffpath(fb)}:text='{_esc(handle)}':fontsize=44:fontcolor={T.primary}:x=(w-text_w)/2:y=1730,"
+              f"ass={_ffpath(ass)},fade=t=in:st=0:d=0.3,fade=t=out:st={dur - 0.4:.2f}:d=0.4[v]")
         dst = out / f"reel_{i}_{r['name']}.mp4"
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{g0:.3f}", "-t", f"{dur:.3f}", "-i", str(final),
                         "-filter_complex", vf, "-map", "[v]", "-map", "0:a",

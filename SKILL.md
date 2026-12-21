@@ -43,8 +43,17 @@ with their hooks first. Follow GUIDELINES.md (voice, images, accuracy, credit).
 6. **Mix.** `istudio mix -q high` (or `-q 4k` for the final): holds the last frame if the voice runs
    long, places sound effects from the finished picture plus the cues, adds original music, prints chapters.
    Check sync by grabbing frames at keyword times.
-7. **Package.** `istudio thumbnail --4k` (prompt 05), description with chapters and sources (prompt 06),
-   reels (prompt 07, then `istudio reels`), `istudio brand` for banner/logo when asked.
+7. **Package** (for every video, not only when asked):
+   - **Thumbnails + titles** (prompt 05): put 2-3 variants under `thumbnails:` and 3-5 titles under
+     `publish: titles:` (each paired with a variant), then `istudio thumbnail` -> `out/brand/thumbnail_a.png`...
+     Look at every PNG. Titles under 60 characters, answered honestly by the video.
+   - **Description + timestamps** (prompt 06): fill `publish: summary, sources, hashtags`; `istudio mix`
+     (or `istudio publish`) writes `out/publish/chapters.txt`, `description.md`, `titles.md` from the real
+     part lengths and warns if YouTube would reject the chapters (first at 0:00, 3+ chapters, 10 s each).
+   - **Shorts** (prompt 07): 2-4 entries under `reels:` (25-50 s, start and end on sentence boundaries),
+     then `istudio reels`. Before a voice exists, captions follow the script at the planned pace; re-run
+     after `istudio voice` + `istudio mix` so captions match the recording.
+   - `istudio brand` for banner/logo when asked.
 
 Keep the person updated as parts finish; they often step away during long renders.
 
@@ -65,4 +74,4 @@ Keep the person updated as parts finish; they often step away during long render
 ## Outputs
 
 `out/<project>_<quality>.mp4` (final), `out/reels/*.mp4`, `out/brand/thumbnail*.png`, `banner.png`,
-`logo.png`, `mascots.png`; intermediate files under `build/`.
+`logo.png`, `mascots.png`, `out/publish/` (chapters.txt, description.md, titles.md); intermediate files under `build/`.

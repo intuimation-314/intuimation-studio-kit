@@ -48,7 +48,9 @@ DEFAULTS = {
                  "label": None},
         "mascot": {"bot": "mubot", "expression": "skeptical", "mark": "!"},
     },
+    "thumbnails": [],                # A/B variants: [{name: a, lines: [...], mascot: {...}}, ...]; each overrides `thumbnail`
     "reels": [],                     # [{name, part, start, end, title1, title2}]
+    "publish": {},                   # {summary, titles, sources, hashtags, credits}: see `istudio publish`
 }
 
 

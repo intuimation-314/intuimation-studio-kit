@@ -7,7 +7,8 @@
   istudio voice                      clean up + transcribe your recordings, align them to the script
   istudio mix    [-q ...]            join parts, hold frames where the voice runs long, add sfx + music
   istudio reels                      vertical 1080x1920 clips with big word-by-word captions
-  istudio thumbnail [--4k]           thumbnail from studio.yaml (title, plot, mascot pose)
+  istudio publish                    chapters, description and titles for YouTube -> out/publish/
+  istudio thumbnail [--4k]           thumbnail(s) from studio.yaml (title, plot, mascot pose; A/B variants)
   istudio brand                      YouTube banner, profile logo, mascot sheet
   istudio music <seconds> <out>      background music only     istudio sfx-preview <out>   hear every sound
   istudio scroll stitch|pan ...      turn a screen recording of a web page into a smooth scroll overlay
@@ -262,8 +263,8 @@ def cmd_mix(a):
     sh(args + ["-filter_complex", fc, "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                "-shortest", "-movflags", "+faststart", final])
     print(f"final: {final}  ({probe_dur(final):.1f}s)")
-    chapters = [f"{int(o // 60)}:{int(o % 60):02d} {p.get('title', p['cls'])}" for p, o in zip(cfg["parts"], offsets.values())]
-    print("chapters:\n  " + "\n  ".join(chapters))
+    from . import publish
+    publish.write(root, cfg, a.quality)       # chapters.txt, description.md, titles.md from the real lengths
 
 
 # ---------------------------------------------------------------- reels
@@ -285,8 +286,31 @@ def _brand(root, cls, res, name):
 
 
 def cmd_thumbnail(a):
+    """One thumbnail from `thumbnail:`, or one per entry of `thumbnails:` (A/B variants: thumbnail_a.png ...)."""
     root, cfg = ctx()
-    _brand(root, "Thumbnail", "3840,2160" if a.k4 else "1280,720", "thumbnail_4k" if a.k4 else "thumbnail")
+    res, sfx = ("3840,2160", "_4k") if a.k4 else ("1280,720", "")
+    variants = cfg.get("thumbnails") or []
+    names = [str(v.get("name") or chr(ord("a") + i)) for i, v in enumerate(variants)] or [None]
+    for i, name in enumerate(names):
+        if name is None:
+            os.environ.pop("ISTUDIO_THUMB", None)
+        else:
+            os.environ["ISTUDIO_THUMB"] = str(i)
+        out = f"thumbnail_{name}{sfx}" if name else f"thumbnail{sfx}"
+        _brand(root, "Thumbnail", res, out)
+        f = root / "out" / "brand" / f"{out}.png"
+        mb = f.stat().st_size / 1e6
+        if mb > 2.0:                            # YouTube's limit for custom thumbnails
+            from PIL import Image
+            jpg = f.with_suffix(".jpg")
+            Image.open(f).convert("RGB").save(jpg, quality=90)
+            print(f"   {f.name} is {mb:.1f} MB (YouTube allows 2 MB): also wrote {jpg.name}")
+
+
+def cmd_publish(a):
+    from . import publish
+    root, cfg = ctx()
+    publish.write(root, cfg, a.quality)
 
 
 def cmd_brand(a):
@@ -335,6 +359,8 @@ def main(argv=None):
     s = sp.add_parser("voice"); s.add_argument("--redo", action="store_true"); s.set_defaults(f=cmd_voice)
     s = sp.add_parser("thumbnail"); s.add_argument("--4k", dest="k4", action="store_true"); s.set_defaults(f=cmd_thumbnail)
     s = sp.add_parser("brand"); s.set_defaults(f=cmd_brand)
+    s = sp.add_parser("publish"); s.add_argument("-q", "--quality", default="high", choices=list(Q))
+    s.set_defaults(f=cmd_publish)
     s = sp.add_parser("music"); s.add_argument("seconds", type=float); s.add_argument("out")
     s.add_argument("--mood", default="calm"); s.add_argument("--seed", type=int, default=314); s.set_defaults(f=cmd_music)
     s = sp.add_parser("sfx-preview"); s.add_argument("out"); s.set_defaults(f=cmd_sfx_preview)

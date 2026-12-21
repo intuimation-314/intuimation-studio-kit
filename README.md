@@ -23,8 +23,9 @@ use it with your own topic, voice and look.
 | **Sound** | 10 synthesised effects (pop, whoosh, ding, chime, stamp, ...) placed from the finished video, plus your own `self.cue("chime")`. Density: off / light / normal. |
 | **Music** | Original background music synthesised on your machine (calm, curious, focus, uplift). No samples, nothing to license. |
 | **Mix & 4K** | Holds the last frame if the voice runs long, mixes voice / effects / music with a limiter, prints YouTube chapters. 1080p60 or 2160p60. |
-| **Reels** | 1080x1920 clips with a hook title and big word-by-word captions from your transcript. |
-| **Brand** | Thumbnail templates (title + real plot + mascot pose), YouTube banner (safe-area aware), profile logo. |
+| **Reels** | 1080x1920 clips with a hook title and big word-by-word captions from your transcript (or from the script before you record). |
+| **Brand** | Thumbnail templates (title + real plot + mascot pose) with A/B variants, YouTube banner (safe-area aware), profile logo. |
+| **Publish** | `istudio publish` writes chapters (checked against YouTube's rules), a description with sources and credits, and your title options paired with thumbnails. |
 | **Page scrolls** | Turn a screen recording of a web page into one clean tall image and a smooth scrolling overlay. |
 | **Claude skill + prompts** | `SKILL.md` and `prompts/` take a topic to a finished video: script, scene plan, code, review, thumbnail, description, reels. |
 | **Style guides** | `style/` captures the narration voice (with real hook examples), visual rules and sound levels. |
@@ -47,7 +48,9 @@ istudio beats                      # when each sentence starts
 istudio render -q low              # fast preview of every part
 istudio check -q low               # contact sheets: look before you continue
 istudio mix -q low                 # sound effects + music -> out/my-video_low.mp4
-istudio thumbnail && istudio brand # thumbnail, banner, logo, mascot sheet
+istudio thumbnail && istudio brand # thumbnail(s), banner, logo, mascot sheet
+istudio publish                    # chapters, description, titles -> out/publish/
+istudio reels -q low               # vertical Shorts with captions -> out/reels/
 ```
 
 Render only some parts with `--parts 1 3` (or `01 03`).

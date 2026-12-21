@@ -9,4 +9,7 @@ Give
    colour roles, optional `equation`, a `plot` that shows the real maths, `mascot` with an expression that
    matches the tone: skeptical for "did it really?", amazed for a reveal, determined for a how-to).
 3. Pair each thumbnail with a title and say which pair to A/B test first.
+Output them ready to paste into studio.yaml: the concepts as a `thumbnails:` list (`name: a`, `b`, `c`;
+each entry overrides only what differs from `thumbnail:`), and the titles as
+`publish: titles: [{title: ..., thumbnail: a}, ...]`. Then run `istudio thumbnail` and look at each PNG.
 No clickbait that the video does not answer.
